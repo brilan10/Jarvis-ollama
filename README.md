@@ -1,6 +1,10 @@
-# JARVIS AI -
+# JARVIS AI - Local & Open Source Edition
 
 Un poderoso asistente virtual avanzado para escritorio inspirado en la IA de Marvel. Este proyecto cuenta con integración profunda en Windows, automatización cognitiva, control de entorno y una interfaz *Glassmorphism* holográfica interactiva.
+
+> [!NOTE]
+> **Aviso de Propósito y Licencia:**
+> Esta es una versión mejorada, recreativa y completamente **Open Source** (Código Abierto) desarrollada de forma independiente para fines educativos y recreativos. No guarda ninguna relación, afiliación ni patrocinio con creadores de otras implementaciones comerciales o cerradas del mismo concepto. Este software es libre, gratuito y no persigue fines lucrativos.
 
 ## 🌟 Características Principales
 
