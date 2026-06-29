@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Panel de control en tiempo real simplificado para tu impresora 3D conectada mediante Moonraker y OrcaSlicer. Muestra rendimiento, temperaturas y porcentaje restante.">
+    <title>Control de Impresión 3D - JARVIS Core</title>
+    <!-- Google Fonts Outfit & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Abstract background glow elements -->
+    <div class="glow-bg">
+        <div class="glow-circle glow-gold"></div>
+        <div class="glow-circle glow-blue"></div>
+    </div>
+
+    <main class="dashboard-container">
+        <!-- Header Section -->
+        <header class="dashboard-header">
+            <div class="logo-area">
+                <span class="logo-icon">▲</span>
+                <div class="logo-text">
+                    <h1>TELEMETRÍA 3D</h1>
+                    <p>SISTEMA DE ASISTENCIA EN TIEMPO REAL</p>
+                </div>
+            </div>
+            
+            <div class="connection-status">
+                <div class="status-indicator-dot" id="status-dot"></div>
+                <div class="printer-selector-wrapper">
+                    <label for="printer-select" class="sr-only">Seleccionar Impresora</label>
+                    <select id="printer-select" class="printer-dropdown">
+                        <option value="">Detectando impresoras...</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Layout Grid -->
+        <div class="dashboard-grid">
+            
+            <!-- Left Side: Circular Progress Widget -->
+            <section class="card widget-progress">
+                <div class="progress-circle-container">
+                    <svg class="progress-ring" width="240" height="240">
+                        <circle class="progress-ring-bg" stroke="rgba(255, 255, 255, 0.05)" stroke-width="12" fill="transparent" r="104" cx="120" cy="120"/>
+                        <circle id="progress-bar-fill" class="progress-ring-bar" stroke="url(#gold-gradient)" stroke-width="12" stroke-linecap="round" fill="transparent" r="104" cx="120" cy="120"/>
+                        <defs>
+                            <linearGradient id="gold-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#FFD700" />
+                                <stop offset="100%" stop-color="#FFA500" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="progress-text-overlay">
+                        <span id="percent-text" class="percent">0%</span>
+                        <span class="label">COMPLETADO</span>
+                    </div>
+                </div>
+
+                <div class="time-metrics">
+                    <div class="metric">
+                        <span class="label">RESTANTE</span>
+                        <span id="time-left" class="value">--:--</span>
+                    </div>
+                    <div class="metric-divider"></div>
+                    <div class="metric">
+                        <span class="label">ETA (FINALIZACIÓN)</span>
+                        <span id="eta-time" class="value">--:--</span>
+                    </div>
+                </div>
+
+                <div class="file-info">
+                    <span class="label">ARCHIVO ACTUAL</span>
+                    <div class="filename-scroll-container">
+                        <span id="filename-text" class="filename-text">Ninguno - En Espera</span>
+                    </div>
+                    <span id="print-state-badge" class="state-badge standby">STANDBY</span>
+                </div>
+            </section>
+
+            <!-- Right Side: Telemetry Grid -->
+            <div class="telemetry-right-column">
+                
+                <!-- Temperatures Row -->
+                <section class="temperatures-row">
+                    <!-- Extruder Temp -->
+                    <div class="card temp-card">
+                        <div class="card-header">
+                            <span class="icon">🔥</span>
+                            <span class="title">EXTRUSOR</span>
+                        </div>
+                        <div class="temp-readout">
+                            <span id="extruder-temp" class="temp-current">--.-°C</span>
+                            <span class="temp-separator">/</span>
+                            <span id="extruder-target" class="temp-target">--°C</span>
+                        </div>
+                        <div class="temp-bar-container">
+                            <div id="extruder-bar" class="temp-bar" style="width: 0%"></div>
+                        </div>
+                        <div class="power-status">
+                            <span>POTENCIA</span>
+                            <span id="extruder-power">0%</span>
+                        </div>
+                    </div>
+
+                    <!-- Bed Temp -->
+                    <div class="card temp-card">
+                        <div class="card-header">
+                            <span class="icon">♨️</span>
+                            <span class="title">CAMA CALIENTE</span>
+                        </div>
+                        <div class="temp-readout">
+                            <span id="bed-temp" class="temp-current">--.-°C</span>
+                            <span class="temp-separator">/</span>
+                            <span id="bed-target" class="temp-target">--°C</span>
+                        </div>
+                        <div class="temp-bar-container">
+                            <div id="bed-bar" class="temp-bar bed" style="width: 0%"></div>
+                        </div>
+                        <div class="power-status">
+                            <span>POTENCIA</span>
+                            <span id="bed-power">0%</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Detailed Metrics Grid -->
+                <section class="card detailed-metrics-card">
+                    <h2>MÉTRICAS DE RENDIMIENTO</h2>
+                    
+                    <div class="metrics-grid">
+                        <div class="metric-item">
+                            <span class="label">VELOCIDAD IMPRESIÓN</span>
+                            <div class="value-unit">
+                                <span id="speed-val">0</span>
+                                <span class="unit">mm/s</span>
+                            </div>
+                        </div>
+                        
+                        <div class="metric-item">
+                            <span class="label">ALTURA Z</span>
+                            <div class="value-unit">
+                                <span id="height-z">0.00</span>
+                                <span class="unit">mm</span>
+                            </div>
+                        </div>
+
+                        <div class="metric-item">
+                            <span class="label">FACTOR DE VELOCIDAD</span>
+                            <div class="value-unit">
+                                <span id="speed-factor">100</span>
+                                <span class="unit">%</span>
+                            </div>
+                        </div>
+
+                        <div class="metric-item">
+                            <span class="label">CAUDAL / FLUJO</span>
+                            <div class="value-unit">
+                                <span id="flow-factor">100</span>
+                                <span class="unit">%</span>
+                            </div>
+                        </div>
+
+                        <div class="metric-item">
+                            <span class="label">FILAMENTO CONSUMIDO</span>
+                            <div class="value-unit">
+                                <span id="filament-used">0.0</span>
+                                <span class="unit">m</span>
+                            </div>
+                        </div>
+
+                        <div class="metric-item">
+                            <span class="label">TIEMPO TRANSCURRIDO</span>
+                            <div class="value-unit">
+                                <span id="time-elapsed">0h 00m</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Control Console Card -->
+                <section class="card controls-card">
+                    <h2>CONTROLES DEL DISPOSITIVO</h2>
+                    <div class="control-actions">
+                        <button id="btn-pause" class="btn btn-secondary" disabled>Pausar</button>
+                        <button id="btn-resume" class="btn btn-secondary" disabled>Reanudar</button>
+                        <button id="btn-cancel" class="btn btn-danger-outline" disabled>Cancelar Impresión</button>
+                        <button id="btn-estop" class="btn btn-estop">PARADA DE EMERGENCIA</button>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- JS Files -->
+    <script src="app.js"></script>
+</body>
+</html>
